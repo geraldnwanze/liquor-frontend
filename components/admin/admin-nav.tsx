@@ -19,6 +19,7 @@ const ICONS = {
   home: "M3 11l9-8 9 8M5 10v10h14V10M9 20v-6h6v6",
   deletions: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM17 8l5 5M22 8l-5 5",
   pages: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h8",
+  security: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4M12 15v2",
   orders: "M6 2l-3 4v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0",
 } as const;
 
@@ -39,12 +40,16 @@ const LINKS = [
   { href: "/admin/trash", label: "Trash", icon: ICONS.trash, any: ["catalog.manage", "content.manage", "promotions.manage", "shipping.manage", "reviews.moderate", "customers.manage"] },
   { href: "/admin/settings", label: "Settings", icon: ICONS.settings, any: ["settings.manage", "shipping.manage"] },
   { href: "/admin/staff", label: "Staff", icon: ICONS.staff, any: ["staff.manage"] },
+  { href: "/admin/security", label: "Sign-in security", icon: ICONS.security, any: [] as string[] },
 ];
 
 /** `permissions` only decides which links to show; the API and each page still enforce access. */
-export function AdminNav({ permissions }: { permissions: string[] }) {
+export function AdminNav({ permissions, setupOnly = false }: { permissions: string[]; setupOnly?: boolean }) {
   const pathname = usePathname();
-  const shown = LINKS.filter((l) => l.any.length === 0 || permissions.includes("*") || l.any.some((p) => permissions.includes(p)));
+  // Until two-step sign-in is set up, that page is the only one that opens.
+  const shown = setupOnly
+    ? LINKS.filter((l) => l.href === "/admin/security")
+    : LINKS.filter((l) => l.any.length === 0 || permissions.includes("*") || l.any.some((p) => permissions.includes(p)));
   return (
     <nav aria-label="Admin" className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:px-0">
       {shown.map((link) => {

@@ -264,6 +264,8 @@ export interface User {
   phone: string | null;
   is_staff?: boolean;
   roles?: string[];
+  /** Staff only: the admin stays locked until they set up two-step sign-in. */
+  two_factor_setup_required?: boolean;
   /** Which screens to show. Every action is checked again on the server. */
   permissions?: string[];
 }
@@ -529,6 +531,7 @@ export interface AdminStaffMember {
   name: string;
   email: string;
   is_active: boolean;
+  two_factor_enabled: boolean;
   roles: { slug: string; name: string }[];
   created_at: string | null;
 }
