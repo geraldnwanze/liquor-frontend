@@ -13,6 +13,7 @@ import { checkoutBlocker, issueMessage } from "@/lib/cart/messages";
 import { Field, inputClass } from "@/components/ui/field";
 import { newAttemptKey } from "@/lib/checkout/attempt-key";
 import { citiesFor, coverage, findZone, statesFor } from "@/lib/checkout/coverage";
+import { setDeliveryState, useDeliveryState } from "@/lib/delivery/preference";
 import { normalizeNigerianPhone } from "@/lib/checkout/phone";
 import { formatNaira, packLabel } from "@/lib/money";
 import { ProductImage } from "@/components/catalog/product-image";
@@ -71,6 +72,14 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
     return () => clearTimeout(t);
   }, []);
 
+  // The state picked in the header, now or earlier, fills in the form. A different state starts the city afresh.
+  const preferredState = useDeliveryState();
+  useEffect(() => {
+    if (!preferredState || !statesFor(zones).includes(preferredState)) return;
+    const t = setTimeout(() => setFields((f) => (f.state === preferredState ? f : { ...f, state: preferredState, city: "" })), 0);
+    return () => clearTimeout(t);
+  }, [preferredState, zones]);
+
   // Signed-in customers: fill in their details and offer saved addresses. Guests are never asked to sign in.
   useEffect(() => {
     if (!document.cookie.split("; ").includes("lq_has_session=1")) return;
@@ -119,6 +128,7 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
       }
       return next;
     });
+    if (key === "state") setDeliveryState(String(value));
     attemptKey.current = null;
     setServerErrors((e) => (e[key] || e[toApiField(key)] ? { ...e, [key]: [], [toApiField(key)]: [] } : e));
   }

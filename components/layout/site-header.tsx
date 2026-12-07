@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AccountLink } from "@/components/account/account-link";
 import { CartButton } from "@/components/cart/cart-button";
+import { DeliveryPicker } from "@/components/layout/delivery-picker";
 import { SearchBox } from "@/components/layout/search-box";
 import { InstallButton } from "@/components/pwa/install-button";
-import { getBranding, getCategories, getFacets, getFooterPages, getHomepage } from "@/lib/api/catalog";
+import { getBranding, getCategories, getContact, getDeliveryZones, getFacets, getFooterPages, getHomepage } from "@/lib/api/catalog";
 import { brand } from "@/lib/brand";
 import { BrandMark } from "@/components/layout/brand-mark";
 
@@ -21,20 +22,27 @@ function Chevron() {
 }
 
 export async function SiteHeader() {
-  const [categories, branding, hp, facets, pages] = await Promise.all([getCategories(), getBranding(), getHomepage(), getFacets(), getFooterPages()]);
+  const [categories, branding, hp, facets, pages, zones, contacts] = await Promise.all([getCategories(), getBranding(), getHomepage(), getFacets(), getFooterPages(), getDeliveryZones(), getContact()]);
   const announcement = hp.announcement_text ?? "Adults only · Secure online payment · Track every order from checkout to your door";
   const about = pages.find((p) => /^about/.test(p.slug));
   const contact = pages.find((p) => /^contact/.test(p.slug));
   const brands = (facets?.brands ?? []).slice(0, 8);
   return (
     <header className="on-dark print:hidden sticky top-0 z-30 border-b border-gold/15 bg-[#0c0a09]/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur supports-[backdrop-filter]:bg-[#0c0a09]/90">
-      <p className={`border-b border-gold/10 bg-black px-4 py-1.5 text-center text-xs tracking-wide text-gold ${hp.announcement_text ? "" : "hidden sm:block"}`}>
-        {hp.announcement_link ? (
-          hp.announcement_link.startsWith("/") ? <Link href={hp.announcement_link} className="underline-offset-4 hover:underline">{announcement}</Link> : <a href={hp.announcement_link} rel="noopener noreferrer" className="underline-offset-4 hover:underline">{announcement}</a>
-        ) : (
-          announcement
-        )}
-      </p>
+      <div className={`border-b border-gold/10 bg-black ${hp.announcement_text ? "" : "hidden sm:block"}`}>
+        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4">
+          {/* Up here, not in the main menu, which has no room to spare at laptop widths. */}
+          <Link href="/bulk-orders" className="hidden shrink-0 text-xs text-ink/85 transition hover:text-gold md:block">Bulk &amp; event orders</Link>
+          <p className="min-w-0 flex-1 py-1.5 text-center text-xs tracking-wide text-gold">
+            {hp.announcement_link ? (
+              hp.announcement_link.startsWith("/") ? <Link href={hp.announcement_link} className="underline-offset-4 hover:underline">{announcement}</Link> : <a href={hp.announcement_link} rel="noopener noreferrer" className="underline-offset-4 hover:underline">{announcement}</a>
+            ) : (
+              announcement
+            )}
+          </p>
+          <DeliveryPicker zones={zones} contact={contacts} className="hidden shrink-0 md:block" />
+        </div>
+      </div>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 lg:gap-4">
         <Link href="/" className="group mr-2 flex min-w-0 shrink-0 items-center gap-3">
           <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
@@ -117,6 +125,7 @@ export async function SiteHeader() {
       </div>
       <div className="mx-auto px-4 pb-3 md:hidden">
         <SearchBox id="header-search-mobile" />
+        <DeliveryPicker zones={zones} contact={contacts} className="mt-1" />
       </div>
       {categories.length > 0 && (
         <nav aria-label="Categories" className="border-t border-gold/10 lg:hidden">
@@ -128,6 +137,7 @@ export async function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li><Link href="/bulk-orders" className="inline-flex min-h-11 items-center whitespace-nowrap px-3 tracking-wide text-ink/80 transition hover:text-gold">Bulk orders</Link></li>
             <li className="ml-auto">
               <Link href="/search" className="inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium tracking-wide text-gold transition hover:text-ink">
                 All products

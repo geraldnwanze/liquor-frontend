@@ -19,6 +19,7 @@ const ICONS = {
   home: "M3 11l9-8 9 8M5 10v10h14V10M9 20v-6h6v6",
   deletions: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM17 8l5 5M22 8l-5 5",
   pages: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h8",
+  enquiries: "M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5zM9 12h6",
   security: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4M12 15v2",
   orders: "M6 2l-3 4v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0",
 } as const;
@@ -26,6 +27,7 @@ const ICONS = {
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: ICONS.dashboard, any: [] as string[] },
   { href: "/admin/orders", label: "Orders", icon: ICONS.orders, any: ["orders.view", "orders.manage"] },
+  { href: "/admin/enquiries", label: "Bulk enquiries", icon: ICONS.enquiries, any: ["orders.manage", "customers.manage"] },
   { href: "/admin/customers", label: "Customers", icon: ICONS.customers, any: ["customers.manage"] },
   { href: "/admin/deletion-requests", label: "Deletion requests", icon: ICONS.deletions, any: ["customers.manage"] },
   { href: "/admin/products", label: "Products", icon: ICONS.products, any: ["catalog.manage"] },

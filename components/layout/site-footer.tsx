@@ -19,7 +19,7 @@ export async function SiteFooter() {
           <NewsletterForm id="footer-newsletter" />
         </div>
       </div>
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           {branding.logoUrl ? <BrandMark name={branding.name} logoUrl={branding.logoUrl} className="h-12" /> : null}
           <p className={`font-display text-xl font-semibold text-ivory ${branding.logoUrl ? "sr-only" : ""}`}>{branding.name}</p>
@@ -43,6 +43,12 @@ export async function SiteFooter() {
             </ul>
           </nav>
         )}
+        <nav aria-label="Services">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold">Events</p>
+          <ul className="mt-3 space-y-1 text-sm">
+            <li><Link href="/bulk-orders" className="inline-flex min-h-9 items-center hover:text-gold">Bulk and event orders</Link></li>
+          </ul>
+        </nav>
         {pages.length > 0 && (
           <nav aria-label="Information">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold">Information</p>

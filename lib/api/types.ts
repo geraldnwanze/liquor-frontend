@@ -653,3 +653,19 @@ export interface HomepageContent {
   show_how_it_works: boolean;
   show_promises: boolean;
 }
+
+export interface AdminEnquiry {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  event_type: string;
+  event_date: string | null;
+  state: string;
+  city: string | null;
+  guests: number | null;
+  details: string;
+  status: "new" | "contacted" | "closed";
+  staff_note: string | null;
+  created_at: string;
+}
