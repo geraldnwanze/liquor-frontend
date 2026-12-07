@@ -36,7 +36,8 @@ const env = {
   STAFF_TWO_FACTOR_REQUIRED: "true",
   PHP_CLI_SERVER_WORKERS: "4",
 };
-const artisan = (...args) => execFileSync("php", ["artisan", ...args], { cwd: apiDir, env, encoding: "utf8" });
+// --no-ansi: colour codes would stop the check below from matching.
+const artisan = (...args) => execFileSync("php", ["artisan", ...args, "--no-ansi"], { cwd: apiDir, env, encoding: "utf8" });
 
 // migrate:fresh empties whatever database Laravel is pointed at. A cached config would ignore the settings above, so
 // ask Laravel which database it will really use and stop unless it is the throwaway one.
