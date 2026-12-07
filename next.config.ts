@@ -21,7 +21,8 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The browser tests build their own copy of the site, kept apart so it never disturbs the everyday dev server's.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Dev only: lets a phone or another device use the site through an ngrok tunnel (the address changes every run).
   allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app"],
   experimental: {
