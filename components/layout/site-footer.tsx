@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
-import { getBranding, getCategories, getFooterPages } from "@/lib/api/catalog";
+import { getBranding, getCategories, getContact, getFooterPages } from "@/lib/api/catalog";
 import { brand } from "@/lib/brand";
+import { telHref, whatsappHref } from "@/lib/contact";
 import { BrandMark } from "@/components/layout/brand-mark";
 
 export async function SiteFooter() {
-  const [categories, pages, branding] = await Promise.all([getCategories(), getFooterPages(), getBranding()]);
+  const [categories, pages, branding, contact] = await Promise.all([getCategories(), getFooterPages(), getBranding(), getContact()]);
   return (
     <footer className="on-dark print:hidden mt-20 bg-midnight text-ivory/75">
       <div className="luxe-rule" aria-hidden="true" />
@@ -23,6 +24,12 @@ export async function SiteFooter() {
           {branding.logoUrl ? <BrandMark name={branding.name} logoUrl={branding.logoUrl} className="h-12" /> : null}
           <p className={`font-display text-xl font-semibold text-ivory ${branding.logoUrl ? "sr-only" : ""}`}>{branding.name}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed">{brand.description}</p>
+          {(contact.phone || contact.whatsapp) && (
+            <ul className="mt-3 text-sm">
+              {contact.phone && <li><a href={telHref(contact.phone)} className="inline-flex min-h-9 items-center hover:text-gold">Call {contact.phone}</a></li>}
+              {contact.whatsapp && <li><a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center hover:text-gold">Chat on WhatsApp</a></li>}
+            </ul>
+          )}
         </div>
         {categories.length > 0 && (
           <nav aria-label="Shop">

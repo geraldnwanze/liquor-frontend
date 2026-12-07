@@ -41,6 +41,7 @@ export async function saveSettingsAction(_prev: FormState, fd: FormData): Promis
       name: orNull(text(fd, "name", 120)),
       address: orNull(text(fd, "address", 300)),
       phone: orNull(text(fd, "phone", 40)),
+      whatsapp: orNull(text(fd, "whatsapp", 40)),
       email: orNull(text(fd, "email", 190)),
       registration_number: orNull(text(fd, "registration_number", 60)),
       receipt_footer: orNull(text(fd, "receipt_footer", 300)),

@@ -216,7 +216,7 @@ export interface DeliveryZone {
 
 export interface PublicSettings {
   currency: "NGN";
-  business: { name: string | null; logo_url: string | null };
+  business: { name: string | null; logo_url: string | null; phone: string | null; whatsapp: string | null };
   homepage?: HomepageContent;
   commerce: { minimum_age: number; max_quantity_per_line: number; max_units_per_order: number; reservation_minutes: number };
 }
@@ -502,7 +502,7 @@ export interface AdminCustomer {
 /* ---- Admin: settings ---- */
 
 export interface AdminSettings {
-  business: { name: string | null; address: string | null; phone: string | null; email: string | null; registration_number: string | null; receipt_footer: string | null; logo_url: string | null };
+  business: { name: string | null; address: string | null; phone: string | null; whatsapp: string | null; email: string | null; registration_number: string | null; receipt_footer: string | null; logo_url: string | null };
   commerce: { minimum_age: number; reservation_minutes: number; max_quantity_per_line: number; max_units_per_order: number };
   defaults: { business_name: string };
 }

@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { brand } from "@/lib/brand";
 import { apiGet } from "./client";
 import type { Category, Facets, DeliveryZone, PaymentGateway, Paginated, Product, ProductListItem, ProductQuery, PublicSettings, ReviewList, PublicPage, HomepageContent } from "./types";
+import type { Contact } from "@/lib/contact";
 
 /*
  * Catalogue reads. Lifetimes are deliberately short for anything containing price or stock: the page may be up to
@@ -137,6 +138,16 @@ export async function getBranding(): Promise<{ name: string; logoUrl: string | n
     return { name: settings.business?.name || brand.name, logoUrl: settings.business?.logo_url ?? null };
   } catch {
     return { name: brand.name, logoUrl: null };
+  }
+}
+
+/** How shoppers can reach us. Never throws: with unreadable settings the contact buttons simply don't show. */
+export async function getContact(): Promise<Contact> {
+  try {
+    const settings = await getPublicSettings();
+    return { phone: settings.business?.phone ?? null, whatsapp: settings.business?.whatsapp ?? null };
+  } catch {
+    return { phone: null, whatsapp: null };
   }
 }
 
