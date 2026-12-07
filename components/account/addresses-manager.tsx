@@ -29,7 +29,7 @@ export function AddressesManager({ addresses, zones }: { addresses: Address[]; z
 
   return (
     <div className="space-y-6">
-      <p role="status" className="min-h-5 text-sm text-emerald-400">
+      <p role="status" className="min-h-5 text-sm text-emerald-700">
         {notice}
       </p>
 

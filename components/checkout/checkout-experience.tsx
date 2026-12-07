@@ -13,8 +13,17 @@ import { checkoutBlocker, issueMessage } from "@/lib/cart/messages";
 import { Field, inputClass } from "@/components/ui/field";
 import { newAttemptKey } from "@/lib/checkout/attempt-key";
 import { citiesFor, coverage, findZone, statesFor } from "@/lib/checkout/coverage";
+import { setDeliveryState, useDeliveryState } from "@/lib/delivery/preference";
 import { normalizeNigerianPhone } from "@/lib/checkout/phone";
-import { formatNaira } from "@/lib/money";
+import { formatNaira, packLabel } from "@/lib/money";
+import { ProductImage } from "@/components/catalog/product-image";
+
+const card = "space-y-4 rounded-2xl border border-black/10 bg-white p-5 sm:p-6";
+const legend = "float-left mb-4 flex items-center gap-2.5 text-lg font-semibold text-accent [&+*]:clear-both";
+
+function Num() {
+  return <span aria-hidden="true" className="h-5 w-1 rounded-full bg-gold" />;
+}
 
 interface Fields {
   name: string;
@@ -62,6 +71,14 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
     }, 0);
     return () => clearTimeout(t);
   }, []);
+
+  // The state picked in the header, now or earlier, fills in the form. A different state starts the city afresh.
+  const preferredState = useDeliveryState();
+  useEffect(() => {
+    if (!preferredState || !statesFor(zones).includes(preferredState)) return;
+    const t = setTimeout(() => setFields((f) => (f.state === preferredState ? f : { ...f, state: preferredState, city: "" })), 0);
+    return () => clearTimeout(t);
+  }, [preferredState, zones]);
 
   // Signed-in customers: fill in their details and offer saved addresses. Guests are never asked to sign in.
   useEffect(() => {
@@ -111,6 +128,7 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
       }
       return next;
     });
+    if (key === "state") setDeliveryState(String(value));
     attemptKey.current = null;
     setServerErrors((e) => (e[key] || e[toApiField(key)] ? { ...e, [key]: [], [toApiField(key)]: [] } : e));
   }
@@ -248,8 +266,8 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
           </Field>
         )}
 
-        <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-accent">Contact</legend>
+        <fieldset className={card}>
+          <legend className={legend}><Num />Contact</legend>
           <Field label="Full name" error={errorFor("name")}>
             {(p) => <input {...p} name="name" autoComplete="name" required value={fields.name} onChange={(e) => update("name", e.target.value)} onBlur={() => setTouched((t) => ({ ...t, name: true }))} className={input} />}
           </Field>
@@ -261,8 +279,8 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
           </Field>
         </fieldset>
 
-        <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold text-accent">Delivery</legend>
+        <fieldset className={card}>
+          <legend className={legend}><Num />Delivery</legend>
           {zones.length === 0 ? (
             <p role="alert" className="rounded-lg bg-white p-3 text-sm">We aren&apos;t taking delivery orders right now. Please check back soon.</p>
           ) : (
@@ -292,8 +310,9 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
                 )}
               </Field>
               {area === "covered" && zone && (
-                <p role="status" className="text-sm text-emerald-400">
+                <p role="status" className="text-sm text-emerald-700">
                   We deliver to {fields.city}, {fields.state}
+                  {zone.carrier ? ` by ${zone.carrier}` : ""}
                   {zone.estimate ? ` · ${zone.estimate}` : ""}
                   {zone.free_threshold ? ` · free delivery over ${zone.free_threshold.formatted}` : ""}
                 </p>
@@ -314,8 +333,8 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
           )}
         </fieldset>
 
-        <fieldset className="space-y-2">
-          <legend className="text-lg font-semibold text-accent">Age confirmation</legend>
+        <fieldset className={`${card} !space-y-2`}>
+          <legend className={legend}><Num />Age confirmation</legend>
           <label className="flex min-h-11 items-start gap-3">
             <input
               type="checkbox"
@@ -334,7 +353,7 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
         </fieldset>
 
         <div>
-          <button type="submit" disabled={submitting || Boolean(blocker) || zones.length === 0} className="min-h-12 w-full rounded-full bg-gold px-6 font-semibold text-midnight disabled:cursor-not-allowed disabled:opacity-50 transition hover:bg-[#dcb86e]">
+          <button type="submit" disabled={submitting || Boolean(blocker) || zones.length === 0} className="btn-shine min-h-13 w-full rounded-xl bg-gold px-6 text-base font-semibold text-midnight shadow-[0_12px_26px_-14px_rgba(194,138,44,0.9)] transition disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? "Placing your order…" : "Place order"}
           </button>
           <p className="mt-2 text-sm text-muted" role="status">
@@ -343,14 +362,17 @@ export function CheckoutExperience({ zones, settings }: { zones: DeliveryZone[];
         </div>
       </form>
 
-      <aside aria-label="Order summary" className="h-fit rounded-2xl border border-burgundy/15 bg-white p-4 lg:sticky lg:top-4">
+      <aside aria-label="Order summary" className="h-fit rounded-2xl border border-black/10 bg-white p-5 lg:sticky lg:top-24">
         <h2 className="text-lg font-semibold text-accent">Order summary</h2>
         <ul className="mt-3 divide-y divide-burgundy/10">
           {cart.items.map((item) => (
             <li key={item.id} className="py-3 text-sm">
-              <div className="flex justify-between gap-3">
-                <span>
-                  {item.product.name} <span className="text-muted">· {item.variant.name} × {item.quantity}</span>
+              <div className="flex items-center gap-3">
+                <span className="relative block size-14 shrink-0 overflow-hidden rounded-lg border border-black/10 bg-white">
+                  <ProductImage image={item.product.image} name={item.product.name} sizes="56px" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  {item.product.name} <span className="text-muted">· {item.variant.name}{packLabel(item.variant.units_per_pack)} × {item.quantity}</span>
                 </span>
                 <span className="font-medium">{item.issues.includes("unavailable") ? "" : item.line_total.formatted}</span>
               </div>

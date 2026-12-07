@@ -165,3 +165,10 @@ The filter form on category pages and All products (search, sort, price range, i
 - Favicon, app icons and the PWA manifest use the business logo through `app/brand-icon/[size]/route.ts` and `lib/brand-icon.ts` (Cloudinary resizing), falling back to the built-in icons.
 - Customers can request account deletion from `/account` (`components/account/delete-account-panel.tsx`).
 - Admin and storefront filter forms update live as you type (`live-filter-form.tsx`, `live-query-input.tsx`).
+
+## Storefront design (dark header and hero, light content)
+- Theme tokens live in `.luxe` in `app/globals.css`: a light page with a gold gradient primary action (`.bg-gold`) and charcoal secondary buttons. Dark surfaces (header, hero, footer, account sidebar, category banners) add the `on-dark` class, which flips the text colours back to light.
+- Header: main menu with Shop, Brands and Offers dropdowns (from the categories and `/products/facets`), plus About and Contact when CMS pages with those slugs exist.
+- Listing pages (`/search`, category pages) use a filter sidebar (`filter-sidebar.tsx`) inside the live filter form: category links with counts, multi-select brands, price range, in stock and on sale, and a sort menu. Several ticked brands travel as one comma-separated `brand` value.
+- Product cards add to cart in one tap for single-size products (`quick-add.tsx`); the product page has a thumbnail gallery, quantity stepper, Add to Cart, Buy Now and Description and Reviews tabs.
+- Until a product has a photo, a rendered bottle (`bottle-render.tsx`) is shown; uploaded photos, category images and the hero image replace it automatically.

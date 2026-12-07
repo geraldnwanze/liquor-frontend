@@ -92,12 +92,12 @@ export function CartDrawer() {
               </p>
             )}
             {blocker ? (
-              <span aria-disabled="true" className="flex min-h-12 items-center justify-center rounded-full bg-gold/40 px-6 font-semibold text-midnight transition hover:bg-[#dcb86e]">
-                Checkout
+              <span aria-disabled="true" className="flex min-h-12 items-center justify-center rounded-xl bg-gold/40 px-6 font-semibold text-midnight">
+                Proceed to Checkout
               </span>
             ) : (
-              <Link href="/checkout" onClick={closeDrawer} className="flex min-h-12 items-center justify-center rounded-full bg-gold px-6 font-semibold text-midnight transition hover:bg-[#dcb86e]">
-                Checkout
+              <Link href="/checkout" onClick={closeDrawer} className="btn-shine flex min-h-13 items-center justify-center gap-2 rounded-xl bg-gold px-6 font-semibold text-midnight shadow-[0_12px_26px_-14px_rgba(194,138,44,0.9)] transition">
+                Proceed to Checkout <span aria-hidden="true">→</span>
               </Link>
             )}
           </footer>

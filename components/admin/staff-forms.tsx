@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { deactivateStaffAction, inviteStaffAction, reactivateStaffAction, resendInviteAction, updateStaffRolesAction } from "@/app/actions/admin-staff";
+import { deactivateStaffAction, inviteStaffAction, reactivateStaffAction, resendInviteAction, resetStaffTwoFactorAction, updateStaffRolesAction } from "@/app/actions/admin-staff";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { FormResult, fieldError } from "@/components/admin/form-result";
 import { input, primary } from "@/components/admin/form-styles";
@@ -66,6 +66,9 @@ export function EditStaff({ member, roles, isSelf }: { member: AdminStaffMember;
             </>
           ) : (
             <ConfirmButton label="Reactivate" confirmLabel="Yes, reactivate" run={() => reactivateStaffAction(member.id)} />
+          )}
+          {member.two_factor_enabled && (
+            <ConfirmButton tone="danger" label="Reset two-step sign-in" confirmLabel="Yes, reset and sign out" run={() => resetStaffTwoFactorAction(member.id)} />
           )}
         </div>
       )}

@@ -17,6 +17,15 @@ function ZoneFields({ zone, errorOf }: { zone?: AdminDeliveryZone; errorOf: (k: 
       <Field label="State" error={errorOf("state")}>{(p) => <input name="state" required maxLength={80} defaultValue={zone?.state} className={input} {...p} />}</Field>
       <Field label="City or area" error={errorOf("city")} hint="Blank covers the whole state.">{(p) => <input name="city" maxLength={80} defaultValue={zone?.city ?? ""} className={input} {...p} />}</Field>
       <Field label="Delivery fee (₦)" error={errorOf("fee_kobo")} hint="0 for free delivery.">{(p) => <input name="fee" required inputMode="decimal" defaultValue={koboToNairaInput(zone?.fee_kobo)} className={input} {...p} />}</Field>
+      <Field label="Delivered by" error={errorOf("carrier")} hint="Inside your own area choose ours and set the fee by hand. Elsewhere pick the courier.">
+        {(p) => (
+          <select name="carrier" defaultValue={zone?.carrier ?? ""} className={input} {...p}>
+            <option value="">Our own delivery</option>
+            <option value="fez">Fez Delivery</option>
+            <option value="guo">GUO</option>
+          </select>
+        )}
+      </Field>
       <Field label="Free delivery over (₦)" error={errorOf("free_threshold_kobo")} hint="Blank for no threshold. Judged before discounts.">{(p) => <input name="free_threshold" inputMode="decimal" defaultValue={koboToNairaInput(zone?.free_threshold_kobo)} className={input} {...p} />}</Field>
       <Field label="Sort order" error={errorOf("sort_order")}>{(p) => <input name="sort_order" inputMode="numeric" defaultValue={zone?.sort_order ?? 0} className={input} {...p} />}</Field>
       <Field label="Fastest (days)" error={errorOf("estimated_days_min")}>{(p) => <input name="estimated_days_min" inputMode="numeric" defaultValue={zone?.estimated_days_min ?? ""} className={input} {...p} />}</Field>

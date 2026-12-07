@@ -5,7 +5,7 @@ import { baseUrl } from "@/lib/api/client";
 import { commerceRequest, type CommerceResponse } from "@/lib/api/commerce";
 import { toError } from "@/lib/api/result";
 import type { FormState } from "@/lib/auth/form-state";
-import { getSessionToken } from "@/lib/auth/session";
+import { clientIp, getSessionToken } from "@/lib/auth/session";
 
 const text = (fd: FormData, key: string, max: number): string => {
   const v = fd.get(key);
@@ -105,6 +105,30 @@ export async function subscribeNewsletterAction(_prev: FormState, fd: FormData):
   if (res.status === 202) return { status: "success", message: (res.json as { message?: string })?.message ?? "Check your inbox to confirm." };
   const err = toError(res);
   return { status: "error", message: err.fieldErrors?.consent?.[0] ?? err.fieldErrors?.email?.[0] ?? err.message, fieldErrors: err.fieldErrors };
+}
+
+export async function submitBulkEnquiryAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const guests = text(fd, "guests", 6).trim();
+  const res = await commerceRequest("POST", "/bulk-enquiries", {
+    forwardedFor: await clientIp(),
+    body: {
+      name: text(fd, "name", 120),
+      phone: text(fd, "phone", 30),
+      email: text(fd, "email", 190) || null,
+      event_type: text(fd, "event_type", 20),
+      event_date: text(fd, "event_date", 10) || null,
+      state: text(fd, "state", 80),
+      city: text(fd, "city", 80) || null,
+      guests: guests === "" ? null : Number(guests),
+      details: text(fd, "details", 2000),
+      website: text(fd, "website", 200) || undefined,
+    },
+  });
+  if (!res) return NETWORK;
+  if (res.status === 201) return { status: "success", message: (res.json as { message?: string })?.message ?? "Thank you. We'll be in touch." };
+  const err = toError(res);
+  if (res.status === 429) return { status: "error", message: "Too many requests just now. Please wait a minute and send it again." };
+  return { status: "error", message: err.fieldErrors ? "Please check the highlighted fields." : err.message, fieldErrors: err.fieldErrors };
 }
 
 async function newsletterToken(path: "/newsletter/confirm" | "/newsletter/unsubscribe", token: string): Promise<FormState> {

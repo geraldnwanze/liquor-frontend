@@ -11,18 +11,25 @@ const text = (fd: FormData, key: string, max = 190): string => {
   return typeof v === "string" ? v.slice(0, max) : "";
 };
 
+/**
+ * `needsCode`: the password was right and the account has two-step sign-in, so ask for a code.
+ * `asking`: nothing went wrong yet, the message is just that question.
+ */
+export type StaffLoginState = FormState & { needsCode?: boolean; asking?: boolean };
+
 /** Staff sign-in. Sets the staff session only; it never touches the customer session or cart. */
-export async function staffLoginAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function staffLoginAction(prev: StaffLoginState, fd: FormData): Promise<StaffLoginState> {
   const res = await commerceRequest("POST", "/auth/staff/login", {
     forwardedFor: await clientIp(),
-    body: { email: text(fd, "email"), password: text(fd, "password", 200) },
+    body: { email: text(fd, "email"), password: text(fd, "password", 200), code: text(fd, "code", 32) || undefined },
   });
-  if (!res) return { status: "error", message: "We couldn't reach the server. Check your connection and try again.", values: { email: text(fd, "email") } };
+  if (!res) return { status: "error", message: "We couldn't reach the server. Check your connection and try again.", values: { email: text(fd, "email") }, needsCode: prev.needsCode };
 
   if (res.status !== 200) {
     const err = toError(res);
-    const message = err.code === "rate_limited" ? "Too many attempts. Please wait a minute and try again." : (err.fieldErrors?.email?.[0] ?? err.message);
-    return { status: "error", message, values: { email: text(fd, "email") } };
+    const message = err.code === "rate_limited" ? "Too many attempts. Please wait a minute and try again." : (err.fieldErrors?.code?.[0] ?? err.fieldErrors?.email?.[0] ?? err.message);
+    const needsCode = err.code === "two_factor_required" || Boolean(err.fieldErrors?.code) || (err.code === "rate_limited" && prev.needsCode);
+    return { status: "error", message, values: { email: text(fd, "email") }, needsCode, asking: err.code === "two_factor_required" };
   }
   const data = (res.json as { data?: { token?: string; expires_at?: string } } | null)?.data;
   if (!data?.token || !data.expires_at) return { status: "error", message: "Something went wrong. Please try again." };

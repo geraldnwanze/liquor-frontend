@@ -1,10 +1,9 @@
 "use client";
 
-import { deleteCategoryAction, removeCategoryImageAction, uploadCategoryImageAction } from "@/app/actions/admin-taxonomy";
+import { deleteCategoryAction } from "@/app/actions/admin-taxonomy";
 import { CategoryForm } from "@/components/admin/category-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { EditToggle } from "@/components/admin/edit-toggle";
-import { ImageUploadPanel } from "@/components/admin/image-upload-panel";
 import type { AdminCategory } from "@/lib/api/types";
 
 export function CategoryEditor({ category, all }: { category: AdminCategory; all: AdminCategory[] }) {
@@ -19,9 +18,6 @@ export function CategoryEditor({ category, all }: { category: AdminCategory; all
     <ConfirmButton label="Delete" confirmLabel="Yes, delete" tone="danger" run={() => deleteCategoryAction(category.id)} />
   );
   return <EditToggle actions={actions}>{() => (
-        <>
-          <ImageUploadPanel label="Category image" imageUrl={category.image_url} maxMb={5} upload={uploadCategoryImageAction.bind(null, category.id)} remove={removeCategoryImageAction.bind(null, category.id)} />
-          <CategoryForm category={category} all={all} />
-        </>
+        <CategoryForm category={category} all={all} />
       )}</EditToggle>;
 }

@@ -8,6 +8,7 @@ import { adminGet, requireStaff } from "@/lib/api/admin";
 import type { AdminOrder } from "@/lib/api/types";
 import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
+import { packLabel } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -46,7 +47,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
             <ul className="mt-3 divide-y divide-stone-100 text-sm">
               {o.items.map((i) => (
                 <li key={i.sku} className="flex justify-between gap-4 py-3">
-                  <span><span className="font-medium">{i.product_name}</span><span className="block text-xs text-muted">{i.variant_name} · {i.sku} · qty {i.quantity}</span></span>
+                  <span><span className="font-medium">{i.product_name}</span><span className="block text-xs text-muted">{i.variant_name}{packLabel(i.units_per_pack)} · {i.sku} · qty {i.quantity}</span></span>
                   <span className="font-medium tabular-nums">{i.line_total.formatted}</span>
                 </li>
               ))}
@@ -68,7 +69,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               </div>
               <div>
                 <p>{o.delivery.address}<br />{o.delivery.city}, {o.delivery.state}</p>
-                <p className="mt-1 text-xs text-muted">Zone: {o.delivery.zone}</p>
+                <p className="mt-1 text-xs text-muted">Zone: {o.delivery.zone}{o.delivery.carrier ? ` · Carrier: ${o.delivery.carrier}` : " · Our own delivery"}</p>
               </div>
             </div>
             {o.delivery.instructions && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Instructions: {o.delivery.instructions}</p>}
@@ -125,7 +126,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
         {manage && (
           <div className="space-y-6">
             {paid && <section className={card} aria-labelledby="fulfil"><h2 id="fulfil" className={heading}>Fulfilment</h2><div className="mt-3"><FulfilmentForm reference={o.reference} next={o.next_fulfilment} /></div></section>}
-            {paid && <section className={card} aria-labelledby="ship"><h2 id="ship" className={heading}>Dispatch</h2><div className="mt-3"><ShipmentForm reference={o.reference} shipment={o.shipment} /></div></section>}
+            {paid && <section className={card} aria-labelledby="ship"><h2 id="ship" className={heading}>Dispatch</h2><div className="mt-3"><ShipmentForm reference={o.reference} shipment={o.shipment} defaultCarrier={o.delivery.carrier} /></div></section>}
             <section className={card} aria-labelledby="note"><h2 id="note" className={heading}>Internal note</h2><div className="mt-3"><NoteForm reference={o.reference} /></div></section>
             {o.can_cancel && (!paid || refund) && <section className={`${card} border-red-200`} aria-labelledby="cancel"><h2 id="cancel" className={`${heading} text-red-800`}>Cancel order</h2><div className="mt-3"><CancelForm reference={o.reference} paid={paid} /></div></section>}
           </div>

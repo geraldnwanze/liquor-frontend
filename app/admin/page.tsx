@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeader, panel } from "@/components/admin/page-header";
 import { adminGet, requireStaff } from "@/lib/api/admin";
 import { can } from "@/lib/auth/permissions";
@@ -23,16 +24,18 @@ type Stat = { label: string; value: string; hint: string; href: string };
 async function workspaceStats(user: Awaited<ReturnType<typeof requireStaff>>): Promise<Stat[]> {
   const total = async (path: string, query?: Record<string, string | number>) => (await adminGet<{ meta: { total: number } }>(path, query)).data?.meta.total ?? null;
   const today = lagosToday();
-  const [reviews, customers, subscribers, pages, sales, lowStock] = await Promise.all([
+  const [reviews, customers, subscribers, pages, sales, lowStock, enquiries] = await Promise.all([
     can(user, "reviews.moderate") ? total("/reviews", { status: "pending" }) : null,
     can(user, "customers.manage") ? total("/customers") : null,
     can(user, "promotions.manage") ? adminGet<{ summary: { active: number } }>("/newsletter").then((r) => r.data?.summary.active ?? null) : null,
     can(user, "content.manage") ? adminGet<{ data: { status: string }[] }>("/pages").then((r) => r.data?.data ?? null) : null,
     can(user, "reports.view") ? adminGet<{ data: ReportSales }>("/reports/sales", { from: addDays(today, -6), to: today, group: "day" }).then((r) => r.data?.data ?? null) : null,
     can(user, "inventory.manage") ? total("/inventory/low-stock") : null,
+    can(user, "orders.manage") || can(user, "customers.manage") ? total("/enquiries") : null,
   ]);
 
   const stats: Stat[] = [];
+  if (enquiries !== null) stats.push({ label: "Bulk enquiries waiting", value: String(enquiries), hint: "Quotes nobody has answered yet", href: "/admin/enquiries" });
   if (sales) stats.push({ label: "Sales, last 7 days", value: sales.totals.net.formatted, hint: `${sales.totals.orders} paid orders, after refunds`, href: "/admin/reports" });
   if (lowStock !== null) stats.push({ label: "Low or out of stock", value: String(lowStock), hint: "Variants at or under their alert level", href: "/admin/products" });
   if (reviews !== null) stats.push({ label: "Reviews waiting", value: String(reviews), hint: "Customer reviews to approve", href: "/admin/reviews" });
@@ -43,6 +46,8 @@ async function workspaceStats(user: Awaited<ReturnType<typeof requireStaff>>): P
 }
 
 export default async function AdminDashboard() {
+  // The dashboard is per-person and date-dependent: render at request time, never at build or prerender.
+  await connection();
   const user = await requireStaff("/admin", ...WORKSPACE_PERMISSIONS);
   const stats = await workspaceStats(user);
   const seesOrders = can(user, "orders.view") || can(user, "orders.manage");

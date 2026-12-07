@@ -9,10 +9,10 @@ import Image from "next/image";
 /** The staff app's own chrome: nothing from the customer shop (no cart, categories or install prompt). */
 export async function AdminSidebar() {
   const [user, branding] = await Promise.all([getStaffUser(), getBranding()]);
-  return <SidebarFrame name={user?.name ?? null} signedIn={Boolean(user)} permissions={user?.permissions ?? []} business={branding} />;
+  return <SidebarFrame name={user?.name ?? null} signedIn={Boolean(user)} permissions={user?.permissions ?? []} setupOnly={Boolean(user?.two_factor_setup_required)} business={branding} />;
 }
 
-export function SidebarFrame({ name, signedIn, permissions, business }: { name: string | null; signedIn: boolean; permissions: string[]; business?: { name: string; logoUrl: string | null } }) {
+export function SidebarFrame({ name, signedIn, permissions, setupOnly = false, business }: { name: string | null; signedIn: boolean; permissions: string[]; setupOnly?: boolean; business?: { name: string; logoUrl: string | null } }) {
   return (
     <aside className="print:hidden flex flex-col gap-4 bg-midnight px-4 py-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:px-4 lg:py-6">
       <div className="flex items-center justify-between gap-3">
@@ -32,7 +32,7 @@ export function SidebarFrame({ name, signedIn, permissions, business }: { name: 
         </div>
       </div>
       <Suspense fallback={<div className="h-24" aria-hidden="true" />}>
-        <AdminNav permissions={permissions} />
+        <AdminNav permissions={permissions} setupOnly={setupOnly} />
       </Suspense>
       <div className="hidden shrink-0 flex-col gap-3 border-t border-white/10 pt-4 lg:flex">
         {signedIn && name && <p className="truncate text-sm text-white/80">{name}</p>}

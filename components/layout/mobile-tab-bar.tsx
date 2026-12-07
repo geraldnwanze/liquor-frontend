@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 
 const ICON = {
@@ -24,15 +25,22 @@ function Icon({ d }: { d: string }) {
 export function MobileTabBar() {
   const pathname = usePathname();
   const { cart, openDrawer } = useCart();
-  const count = cart.item_count;
-  const tab = (active: boolean) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${active ? "text-gold" : "text-ivory/65 hover:text-ivory"}`;
+  // This bar streams in after the page, so the cart may already have loaded by the time it hydrates. Showing the count
+  // only once hydrated keeps the server HTML and the first client render identical.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const count = hydrated ? cart.item_count : 0;
+  const tab = (active: boolean) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${active ? "text-gold" : "text-ink/65 hover:text-ink"}`;
   const links = [
     { href: "/", label: "Home", d: ICON.home, active: pathname === "/" },
     { href: "/search", label: "Shop", d: ICON.shop, active: pathname === "/search" },
     { href: "/account/wishlist", label: "Saved", d: ICON.saved, active: pathname.startsWith("/account/wishlist") },
   ];
   return (
-    <nav aria-label="Quick navigation" className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-gold/15 bg-[#0f0b0a]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Quick navigation" className="on-dark print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-gold/15 bg-[#0c0a09]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto flex max-w-md">
         {links.map((l) => (
           <li key={l.href} className="flex flex-1">

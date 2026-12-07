@@ -24,7 +24,7 @@ export function InstallButton({ className = "" }: { className?: string }) {
         type="button"
         onClick={onClick}
         aria-label="Install app"
-        className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border border-gold/70 px-3 text-sm font-medium text-ivory hover:bg-white/10 sm:px-4 ${className}`}
+        className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border border-gold/60 px-3 text-sm font-medium text-gold hover:bg-gold/10 sm:px-4 ${className}`}
       >
         <span aria-hidden="true" className="sm:hidden">Install</span>
         <span aria-hidden="true" className="hidden sm:inline">Install app</span>

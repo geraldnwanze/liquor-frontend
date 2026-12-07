@@ -18,7 +18,7 @@ function refresh(paths: string[]): void {
   for (const tag of ["categories", "products"]) updateTag(tag);
 }
 
-async function save(kind: "categories" | "brands", id: string | null, body: Record<string, unknown>, label: string): Promise<FormState> {
+async function save(kind: "categories" | "brands", id: string | null, body: Record<string, unknown>, label: string, picture?: { file: FormDataEntryValue | null; path: (id: string) => string }): Promise<FormState> {
   const res = id === null ? await adminWrite("POST", `/${kind}`, body) : isUuid(id) ? await adminWrite("PUT", `/${kind}/${id}`, body) : null;
   if (!res) return { status: "error", message: "We couldn't reach the API, or your session has ended. Sign in again if this continues." };
   if (res.status === 403) return { status: "error", message: "Your role isn't allowed to do that." };
@@ -28,6 +28,13 @@ async function save(kind: "categories" | "brands", id: string | null, body: Reco
     return { status: "error", message: first ?? err.message, fieldErrors: err.fieldErrors };
   }
   refresh([`/admin/${kind}`, "/admin/products"]);
+  const savedId = id ?? ((res.json as { data?: { id?: string } } | null)?.data?.id ?? null);
+  if (picture && picture.file instanceof File && picture.file.size > 0 && savedId && isUuid(savedId)) {
+    const form = new FormData();
+    form.set("file", picture.file);
+    const uploaded = await uploadPicture(picture.path(savedId), form, "Image");
+    if (uploaded.status === "error") return { ...uploaded, message: `${label} saved, but the picture was not: ${uploaded.message}` };
+  }
   return { status: "success", message: id === null ? `${label} created.` : `${label} saved.` };
 }
 
@@ -50,6 +57,7 @@ export async function saveCategoryAction(id: string | null, _prev: FormState, fd
       seo_description: orNull(field(fd, "seo_description", 320)),
     },
     "Category",
+    { file: fd.get("file"), path: (categoryId) => `/categories/${categoryId}/image` },
   );
 }
 

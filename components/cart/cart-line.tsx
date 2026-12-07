@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ProductImage } from "@/components/catalog/product-image";
 import type { CartItem } from "@/lib/api/types";
 import { issueMessage } from "@/lib/cart/messages";
+import { packLabel } from "@/lib/money";
 import { useCart } from "./cart-provider";
 
 export function CartLine({ item }: { item: CartItem }) {
@@ -37,7 +38,7 @@ export function CartLine({ item }: { item: CartItem }) {
           <Link href={`/products/${item.product.slug}`} onClick={closeDrawer} className="font-medium leading-snug hover:text-accent">
             {name}
           </Link>
-          <p className="text-sm text-muted">{item.variant.name}</p>
+          <p className="text-sm text-muted">{item.variant.name}{packLabel(item.variant.units_per_pack)}</p>
           <p className="mt-1 text-sm">
             {item.unit_price.formatted}
             {item.price_changed_from && <span className="ml-2 text-xs text-accent">Price changed (was {item.price_changed_from.formatted})</span>}

@@ -135,11 +135,11 @@ export function SearchBox({ className = "", id }: { className?: string; id: stri
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
         placeholder="Search whiskey, wine, gin…"
-        className="h-11 w-full rounded-full border border-gold/25 bg-white/5 pl-11 pr-24 text-sm text-ink placeholder:text-muted focus:border-gold focus:bg-white/10"
+        className="h-11 w-full rounded-full border border-white/15 bg-white/10 pl-11 pr-12 text-sm text-ink placeholder:text-muted focus:border-gold focus:bg-white/15"
       />
-      <button className="absolute right-1 top-1 h-9 rounded-full bg-gold px-4 text-sm font-semibold text-midnight transition hover:bg-[#dcb86e]">Search</button>
+      <button aria-label="Search" className="absolute right-1 top-1 inline-flex size-9 items-center justify-center rounded-full bg-gold text-midnight transition"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></button>
 
-      <div id={listId} role="listbox" aria-label="Search suggestions" hidden={!showing} className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-gold/25 bg-[#17110f] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]">
+      <div id={listId} role="listbox" aria-label="Search suggestions" hidden={!showing} className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-gold/25 bg-[#15110f] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)]">
         {showing && (
           <>
             {current.status === "loading" && options === 0 && <p className="px-4 py-3 text-sm text-muted">Searching…</p>}

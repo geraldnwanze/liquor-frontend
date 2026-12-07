@@ -26,7 +26,7 @@ export default async function AdminDeliveryZones() {
             <li key={z.id} className="py-3">
               <details>
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm">
-                  <span><span className="font-medium">{z.name}</span> <span className="text-muted">{z.city ? `${z.city}, ${z.state}` : `All of ${z.state}`}</span></span>
+                  <span><span className="font-medium">{z.name}</span> <span className="text-muted">{z.city ? `${z.city}, ${z.state}` : `All of ${z.state}`}</span> <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{z.carrier === "fez" ? "Fez Delivery" : z.carrier === "guo" ? "GUO" : "Our delivery"}</span></span>
                   <span className="flex items-center gap-3 tabular-nums">
                     <span>{z.fee_kobo === 0 ? "Free" : formatNaira(z.fee_kobo)}{z.free_threshold_kobo ? <span className="text-xs text-muted"> · free over {formatNaira(z.free_threshold_kobo)}</span> : null}</span>
                     <StatusBadge kind="discount" value={z.is_active ? "active" : "disabled"} label={z.is_active ? "Delivering" : "Off"} />

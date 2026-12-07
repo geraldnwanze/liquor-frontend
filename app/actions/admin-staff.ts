@@ -49,3 +49,8 @@ export async function resendInviteAction(id: string): Promise<FormState> {
   if (!isId(id)) return bad;
   return outcome(await adminWrite("POST", `/staff/${id}/resend-invite`), "Invitation sent.");
 }
+
+export async function resetStaffTwoFactorAction(id: string): Promise<FormState> {
+  if (!isId(id)) return bad;
+  return outcome(await adminWrite("DELETE", `/staff/${id}/two-factor`), "Two-step sign-in is off for them. They are signed out and can set it up again.");
+}

@@ -22,6 +22,7 @@ export async function getStaffUser(): Promise<User | null> {
 export async function requireStaff(returnTo: string, ...anyOf: string[]): Promise<User> {
   const user = await getStaffUser();
   if (!user) redirect(`/staff/login?next=${encodeURIComponent(returnTo)}`);
+  if (user.is_staff && user.two_factor_setup_required) redirect("/admin/security");
   const needed = anyOf.length > 0 ? anyOf : ["orders.view", "orders.manage"];
   if (!user.is_staff || !needed.some((permission) => can(user, permission))) notFound();
   return user;

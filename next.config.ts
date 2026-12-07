@@ -1,7 +1,30 @@
 import type { NextConfig } from "next";
 
+const isProd = process.env.NODE_ENV === "production";
+
+// Next injects small inline scripts and styles, so 'unsafe-inline' is needed until nonces are wired in. Everything else is
+// locked to this site. Production only: the dev server needs eval and websockets for hot reload.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The browser tests build their own copy of the site, kept apart so it never disturbs the everyday dev server's.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Dev only: lets a phone or another device use the site through an ngrok tunnel (the address changes every run).
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app"],
   experimental: {
     agentFeedback: true,
     // Photo uploads go through a Server Action; the default 1 MB limit would reject normal phone photos. A review can carry
@@ -53,6 +76,13 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          ...(isProd
+            ? [
+                { key: "Content-Security-Policy", value: CSP },
+                { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+              ]
+            : []),
         ],
       },
     ];

@@ -15,3 +15,8 @@ export function formatNairaCompact(kobo: number): string {
 }
 
 const trimZero = (s: string) => s.replace(/\.0$/, "");
+
+/** " (6 bottles each)" after a case's name on a cart or order line; nothing for a single bottle. */
+export function packLabel(unitsPerPack: number): string {
+  return unitsPerPack > 1 ? ` (${unitsPerPack} bottles each)` : "";
+}

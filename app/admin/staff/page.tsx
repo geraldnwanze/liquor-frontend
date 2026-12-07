@@ -37,6 +37,7 @@ export default async function AdminStaff() {
                     <span><span className="font-medium">{m.name}</span>{m.id === me.id && <span className="ml-2 text-xs text-muted">(you)</span>}<span className="block text-xs text-muted">{m.email}</span></span>
                     <span className="flex flex-wrap items-center gap-2">
                       {m.roles.map((r) => <span key={r.slug} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs">{r.name}</span>)}
+                      {m.two_factor_enabled && <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-900">Two-step on</span>}
                       {!m.is_active && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">Deactivated</span>}
                     </span>
                   </summary>
