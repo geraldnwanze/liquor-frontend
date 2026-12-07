@@ -5,6 +5,7 @@ import { LiveFilter } from "@/components/admin/live-filter";
 import { PageHeader, panel } from "@/components/admin/page-header";
 import { adminGet, requireStaff } from "@/lib/api/admin";
 import type { AdminCategory } from "@/lib/api/types";
+import { defaultCategoryPhoto } from "@/lib/category-photo";
 
 export const metadata: Metadata = { title: "Categories" };
 
@@ -34,8 +35,17 @@ export default async function AdminCategories() {
       <ul id="category-list" className="space-y-3">
         {ordered.map((c) => (
           <li key={c.id} data-filter-item data-filter-text={`${c.name} ${c.slug} ${c.parent_id ? (name.get(c.parent_id) ?? "") : ""}`} className={`${panel} p-5 ${c.parent_id ? "ml-6 sm:ml-10" : ""}`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-semibold">{c.parent_id && <span aria-hidden="true" className="mr-1 text-muted">↳</span>}{c.name}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-stone-200 bg-stone-50 text-xs text-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- staff list thumbnail straight from the API */}
+                  <img src={c.image_url ?? defaultCategoryPhoto(c.name)} alt="" className="size-full object-cover" />
+                </span>
+                <div>
+                  <h2 className="font-semibold">{c.parent_id && <span aria-hidden="true" className="mr-1 text-muted">↳</span>}{c.name}</h2>
+                  {!c.image_url && <p className="text-xs text-muted">Default photo. Upload your own to replace it.</p>}
+                </div>
+              </div>
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {c.parent_id && <span>in {name.get(c.parent_id)}</span>}
                 <span>{c.products_count} {c.products_count === 1 ? "product" : "products"}</span>

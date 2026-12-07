@@ -14,11 +14,14 @@ export function LiveFilterForm({ basePath, className, children }: { basePath: st
   const [pending, startTransition] = useTransition();
 
   function update(form: HTMLFormElement) {
-    const params = new URLSearchParams();
+    const collected = new Map<string, string[]>();
     for (const [key, raw] of new FormData(form).entries()) {
       const value = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
-      if (value && !(key === "sort" && value === "newest")) params.set(key, value);
+      if (value && !(key === "sort" && value === "newest")) collected.set(key, [...(collected.get(key) ?? []), value]);
     }
+    // Several ticked boxes with one name (brands) travel as one comma-separated value.
+    const params = new URLSearchParams();
+    for (const [key, values] of collected) params.set(key, values.join(","));
     const next = params.size ? `${basePath}?${params}` : basePath;
     if (next === `${window.location.pathname}${window.location.search}`) return;
     startTransition(() => router.replace(next, { scroll: false }));

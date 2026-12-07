@@ -51,8 +51,17 @@ export async function clearStaffSession(): Promise<void> {
   (await cookies()).delete(STAFF_COOKIE);
 }
 
+/*
+ * The visitor's address, passed to the API so its sign-in limits apply per person. A visitor can put anything at the
+ * front of X-Forwarded-For, so the first entry is never trusted. Each proxy of ours appends the address it received the
+ * request from, so counting from the END is safe: TRUSTED_PROXY_HOPS is how many proxies we run in front of this
+ * server (default 1; use 0 when nothing sits in front, which sends no address at all).
+ */
 export async function clientIp(): Promise<string | null> {
+  const hops = Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10);
+  if (!Number.isInteger(hops) || hops < 1) return null;
   const { headers } = await import("next/headers");
-  const forwarded = (await headers()).get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || null;
+  const parts = ((await headers()).get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const ip = parts[parts.length - hops];
+  return ip && /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null;
 }

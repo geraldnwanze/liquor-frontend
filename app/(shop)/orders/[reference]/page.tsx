@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Your order", robots: { index: false,
 
 export default function OrderPage({ params }: PageProps<"/orders/[reference]">) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <Suspense fallback={<p role="status" className="py-16 text-center text-muted">Loading your order…</p>}>
         <OrderDetails params={params} />
       </Suspense>

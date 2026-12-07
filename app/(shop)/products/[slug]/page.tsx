@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs, breadcrumbJsonLd, type Crumb } from "@/components/catalog/breadcrumbs";
 import { JsonLd } from "@/components/catalog/json-ld";
-import { ProductImage } from "@/components/catalog/product-image";
+import { ProductGallery } from "@/components/catalog/product-gallery";
+import { ProductTabs } from "@/components/catalog/product-tabs";
 import { Stars } from "@/components/catalog/stars";
 import { ReviewsSection } from "@/components/reviews/reviews-section";
 import { HeartButton } from "@/components/wishlist/heart-button";
 import { VariantPicker } from "@/components/catalog/variant-picker";
-import { getAllProductSlugs, getCategory, getProduct, getPublicSettings } from "@/lib/api/catalog";
+import { getAllProductSlugs, getCategory, getPaymentGateways, getProduct, getPublicSettings } from "@/lib/api/catalog";
 import type { Product } from "@/lib/api/types";
 import { absoluteUrl, koboToDecimal } from "@/lib/seo";
 
@@ -87,6 +88,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
   const [trail, settings] = await Promise.all([trailFor(product), getPublicSettings()]);
   const discontinued = product.status === "discontinued";
+  const gateways = await getPaymentGateways();
+  const benefits = [
+    { title: "Secure payment", text: gateways.length > 0 ? `Pay with ${gateways.map((g) => g.label).join(" or ")}` : "Pay on your card provider's own page", d: "M3 7h18v10H3zM3 11h18M7 15h3" },
+    { title: "Track your order", text: "A clear timeline from packed to delivered", d: "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z" },
+    { title: "Adults only", text: "18+ · our driver may ask for ID", d: "M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z" },
+  ];
   const details: [string, string | null][] = [
     ["Brand", product.brand?.name ?? null],
     ["Type", product.category?.name ?? null],
@@ -102,20 +109,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       <Breadcrumbs trail={trail} />
 
       <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-14">
-        <div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-gold/15 bg-white">
-            <ProductImage image={product.images[0] ?? null} name={product.name} priority sizes="(min-width: 768px) 50vw, 100vw" />
-          </div>
-          {product.images.length > 1 && (
-            <ul className="mt-3 grid grid-cols-4 gap-3">
-              {product.images.slice(1, 5).map((image) => (
-                <li key={image.url} className="relative aspect-square overflow-hidden rounded-lg border border-gold/15 bg-white">
-                  <ProductImage image={image} name={product.name} sizes="12vw" />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ProductGallery images={product.images} name={product.name} brand={product.brand?.name} category={product.category?.name} />
 
         <div className="space-y-6 md:sticky md:top-32 md:self-start">
           <header>
@@ -125,15 +119,17 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </div>
             {product.brand && <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold">{product.brand.name}</p>}
             <div className="mt-2 flex items-start justify-between gap-4">
-              <h1 className="text-balance text-4xl leading-tight text-ivory sm:text-5xl">{product.name}</h1>
+              <h1 className="text-balance text-3xl leading-tight text-ink sm:text-4xl">{product.name}</h1>
               <HeartButton slug={product.slug} name={product.name} className="mt-2 shrink-0 border border-gold/25" />
             </div>
             {product.rating && (
-              <a href="#reviews-heading" className="mt-2 inline-block">
-                <Stars rating={product.rating} />
-              </a>
+              <p className="mt-2 flex items-center gap-2 text-sm">
+                <Stars rating={product.rating} showCount={false} />
+                <span className="font-semibold text-gold">{product.rating.average.toFixed(1)}</span>
+                <span className="text-muted">({product.rating.count} {product.rating.count === 1 ? "review" : "reviews"})</span>
+              </p>
             )}
-            {product.short_description && <p className="mt-4 text-pretty text-lg leading-relaxed text-ivory/70">{product.short_description}</p>}
+            {product.short_description && <p className="mt-4 text-pretty text-lg leading-relaxed text-ink/70">{product.short_description}</p>}
           </header>
 
           <VariantPicker variants={product.variants} discontinued={discontinued} maxQuantity={settings.commerce.max_quantity_per_line} />
@@ -144,29 +140,43 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </p>
           )}
 
-          <dl className="divide-y divide-gold/10 border-y border-gold/10 text-sm">
-            {details
-              .filter(([, value]) => value)
-              .map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="text-right font-medium text-ivory">{value}</dd>
-                </div>
-              ))}
-          </dl>
+          <ul className="divide-y divide-black/10 rounded-2xl border border-black/10 bg-white text-sm">
+            {benefits.map((b) => (
+              <li key={b.title} className="flex items-center gap-3 px-4 py-3">
+                <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={b.d} /></svg>
+                <span><span className="block font-semibold">{b.title}</span><span className="block text-xs text-muted">{b.text}</span></span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="mt-16 grid max-w-3xl gap-10 border-t border-gold/10 pt-12">
-        {product.description && <TextSection title="About this product" text={product.description} />}
-        {product.tasting_notes && <TextSection title="Tasting notes" text={product.tasting_notes} />}
-        {product.serving_suggestions && <TextSection title="Serving and pairing" text={product.serving_suggestions} />}
-        {product.authenticity_note && <TextSection title="Authenticity and sourcing" text={product.authenticity_note} />}
-      </div>
-
-      <Suspense fallback={<div className="mt-16 h-40 max-w-3xl animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />}>
-        <ReviewsSection slug={product.slug} />
-      </Suspense>
+      <ProductTabs
+        reviewCount={product.rating?.count ?? 0}
+        description={
+          <div className="grid gap-10">
+            {product.description && <TextSection title="About this product" text={product.description} />}
+            {product.tasting_notes && <TextSection title="Tasting notes" text={product.tasting_notes} />}
+            {product.serving_suggestions && <TextSection title="Serving and pairing" text={product.serving_suggestions} />}
+            {product.authenticity_note && <TextSection title="Authenticity and sourcing" text={product.authenticity_note} />}
+            <dl className="divide-y divide-black/10 border-y border-black/10 text-sm">
+              {details
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="text-right font-medium text-ink">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </div>
+        }
+        reviews={
+          <Suspense fallback={<div className="mt-8 h-40 max-w-3xl animate-pulse rounded-2xl bg-black/5" aria-hidden="true" />}>
+            <ReviewsSection slug={product.slug} />
+          </Suspense>
+        }
+      />
     </div>
   );
 }
@@ -176,7 +186,7 @@ function TextSection({ title, text }: { title: string; text: string }) {
     <section>
       <h2 className="text-2xl text-accent">{title}</h2>
       {/* Plain text from the CMS (HTML is stripped server-side); React escapes it on output. */}
-      <p className="mt-3 whitespace-pre-line leading-relaxed text-ivory/70">{text}</p>
+      <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/70">{text}</p>
     </section>
   );
 }

@@ -33,6 +33,8 @@ export interface ProductListItem {
   status: ProductStatus;
   in_stock: boolean;
   variant_count: number;
+  /** Set when there is exactly one size and some is available: the card can add it in one tap. */
+  quick_add_variant_id: string | null;
   is_demo: boolean;
   price_from: Money | null;
   compare_at_price: Money | null;
@@ -82,6 +84,9 @@ export interface ProductVariant {
   sku: string;
   name: string;
   volume_ml: number | null;
+  /** More than 1 for a case; `pack_of_variant_id` names the bottle it holds. */
+  units_per_pack: number;
+  pack_of_variant_id: string | null;
   price: Money;
   sale_price: Money | null;
   in_stock: boolean;
@@ -121,10 +126,26 @@ export interface Category {
   seo: { title: string; description: string | null };
 }
 
+export interface FacetChoice {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+/** What a shopper can narrow by, with product counts. Prices are whole naira. */
+export interface Facets {
+  categories: (FacetChoice & { children: FacetChoice[] })[];
+  brands: FacetChoice[];
+  price: { min: number; max: number };
+}
+
 export interface ProductQuery {
   category?: string;
   q?: string;
   sort?: "newest" | "price_asc" | "price_desc" | "name";
+  /** One brand slug, or several separated by commas. */
+  brand?: string;
+  on_sale?: boolean;
   min_price?: number;
   max_price?: number;
   in_stock?: boolean;
@@ -146,7 +167,7 @@ export interface CartItem {
   price_changed_from: Money | null;
   issues: CartIssue[];
   product: { slug: string; name: string; image: ProductImage | null };
-  variant: { sku: string; name: string; volume_ml: number | null };
+  variant: { sku: string; name: string; volume_ml: number | null; units_per_pack: number };
 }
 
 export interface CartDiscount {
@@ -161,6 +182,8 @@ export interface CartDiscount {
 
 export interface CartDelivery {
   zone: string;
+  /** The courier carrying orders to this area (e.g. "Fez Delivery"); null when we deliver ourselves. */
+  carrier: string | null;
   fee: Money;
   /** The delivery fee a free-delivery code removed, when one applies. */
   fee_waived: Money | null;
@@ -185,6 +208,7 @@ export interface DeliveryZone {
   state: string;
   city: string | null;
   fee: Money;
+  carrier: string | null;
   free_threshold: Money | null;
   estimate: string | null;
   notes: string | null;
@@ -202,6 +226,8 @@ export interface OrderItem {
   product_name: string;
   variant_name: string;
   quantity: number;
+  /** Bottles in each one ordered: more than 1 for a case. */
+  units_per_pack: number;
   unit_price: Money;
   line_total: Money;
 }
@@ -224,7 +250,7 @@ export interface Order {
   total: Money;
   items: OrderItem[];
   customer: { name: string; email: string; phone: string };
-  delivery: { zone: string; state: string; city: string; address: string; instructions: string | null };
+  delivery: { zone: string; carrier: string | null; state: string; city: string; address: string; instructions: string | null };
   reservation_expires_at?: string;
   created_at: string;
 }
@@ -332,7 +358,7 @@ export interface AdminOrder {
   delivery_fee: Money;
   total: Money;
   customer: { name: string; email: string; phone: string; has_account: boolean };
-  delivery: { zone: string; state: string; city: string; address: string; instructions: string | null };
+  delivery: { zone: string; carrier: string | null; state: string; city: string; address: string; instructions: string | null };
   age_confirmed_at: string | null;
   items: OrderItem[];
   payments: { reference: string; gateway: string; state: PaymentState; review_reason: string | null; amount: Money; refunded: Money; channel: string | null; paid_at: string | null; created_at: string }[];
@@ -354,6 +380,9 @@ export interface AdminVariant {
   barcode: string | null;
   name: string;
   volume_ml: number | null;
+  /** A case holds no stock of its own: `available` is how many cases its bottle's stock makes. */
+  pack_of_variant_id: string | null;
+  units_per_pack: number;
   price_kobo: number;
   sale_price_kobo: number | null;
   /** Only present when the signed-in staff member may see cost. */
@@ -484,6 +513,7 @@ export interface AdminDeliveryZone {
   state: string;
   city: string | null;
   fee_kobo: number;
+  carrier: "fez" | "guo" | null;
   free_threshold_kobo: number | null;
   estimated_days_min: number | null;
   estimated_days_max: number | null;

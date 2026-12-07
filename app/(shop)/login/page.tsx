@@ -25,7 +25,7 @@ async function Login({ searchParams }: Pick<PageProps<"/login">, "searchParams">
   return (
     <AuthShell
       title="Sign in"
-      intro={params.reset ? <p role="status" className="rounded-lg bg-white p-3 text-sm text-emerald-400">Your password has been reset. Sign in with your new password.</p> : null}
+      intro={params.reset ? <p role="status" className="rounded-lg bg-white p-3 text-sm text-emerald-700">Your password has been reset. Sign in with your new password.</p> : null}
       footer={
         <p>
           New here? <AuthLink href={next === "/account" ? "/register" : `/register?next=${encodeURIComponent(next)}`}>Create an account</AuthLink>

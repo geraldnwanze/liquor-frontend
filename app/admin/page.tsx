@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeader, panel } from "@/components/admin/page-header";
 import { adminGet, requireStaff } from "@/lib/api/admin";
 import { can } from "@/lib/auth/permissions";
@@ -43,6 +44,8 @@ async function workspaceStats(user: Awaited<ReturnType<typeof requireStaff>>): P
 }
 
 export default async function AdminDashboard() {
+  // The dashboard is per-person and date-dependent: render at request time, never at build or prerender.
+  await connection();
   const user = await requireStaff("/admin", ...WORKSPACE_PERMISSIONS);
   const stats = await workspaceStats(user);
   const seesOrders = can(user, "orders.view") || can(user, "orders.manage");

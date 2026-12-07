@@ -7,7 +7,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
 export async function SiteFooter() {
   const [categories, pages, branding] = await Promise.all([getCategories(), getFooterPages(), getBranding()]);
   return (
-    <footer className="print:hidden mt-20 bg-midnight text-ivory/75">
+    <footer className="on-dark print:hidden mt-20 bg-midnight text-ivory/75">
       <div className="luxe-rule" aria-hidden="true" />
       <div className="mx-auto max-w-6xl px-4 pt-12">
         <div className="grid gap-6 rounded-2xl border border-gold/20 bg-white/[0.03] p-6 sm:p-8 lg:grid-cols-2 lg:items-center">

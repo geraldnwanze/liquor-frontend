@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { addVariantAction, adjustStockAction, deleteVariantAction, updateVariantAction } from "@/app/actions/admin-catalog";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { FormResult, fieldError } from "@/components/admin/form-result";
@@ -13,9 +13,24 @@ import { formatNaira } from "@/lib/money";
 
 const REASONS: [string, string][] = [["received", "Stock received"], ["correction", "Count correction"], ["damaged", "Damaged or lost"], ["returned", "Returned to shelf"]];
 
-function VariantFields({ variant, canSeeCost, creating, errorOf }: { variant?: AdminVariant; canSeeCost: boolean; creating: boolean; errorOf: (k: string) => string | undefined }) {
+function VariantFields({ variant, bottles = [], canSeeCost, creating, errorOf }: { variant?: AdminVariant; bottles?: AdminVariant[]; canSeeCost: boolean; creating: boolean; errorOf: (k: string) => string | undefined }) {
+  const [packOf, setPackOf] = useState("");
+  // A case holds no stock, so it has no opening stock or low-stock level.
+  const isCase = creating ? packOf !== "" : Boolean(variant?.pack_of_variant_id);
+
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      {creating && bottles.length > 0 && (
+        <Field label="Sold as" error={errorOf("pack_of_variant_id")} hint="A case is sold from its bottle's stock.">
+          {(p) => (
+            <select name="pack_of_variant_id" value={packOf} onChange={(e) => setPackOf(e.target.value)} className={input} {...p}>
+              <option value="">A single bottle or item</option>
+              {bottles.map((b) => <option key={b.id} value={b.id}>A case of {b.name} ({b.sku})</option>)}
+            </select>
+          )}
+        </Field>
+      )}
+      {creating && isCase && <Field label="Bottles in the case" error={errorOf("units_per_pack")}>{(p) => <input name="units_per_pack" required inputMode="numeric" defaultValue="6" className={input} {...p} />}</Field>}
       <Field label="Name" error={errorOf("name")} hint="e.g. 750 ml">{(p) => <input name="name" required maxLength={80} defaultValue={variant?.name} className={input} {...p} />}</Field>
       <Field label="SKU" error={errorOf("sku")}>{(p) => <input name="sku" required maxLength={64} defaultValue={variant?.sku} className={input} {...p} />}</Field>
       <Field label="Price (₦)" error={errorOf("price_kobo")}>{(p) => <input name="price" required inputMode="decimal" defaultValue={koboToNairaInput(variant?.price_kobo)} className={input} {...p} />}</Field>
@@ -23,8 +38,8 @@ function VariantFields({ variant, canSeeCost, creating, errorOf }: { variant?: A
       {canSeeCost && <Field label="Cost price (₦)" error={errorOf("cost_price_kobo")}>{(p) => <input name="cost_price" inputMode="decimal" defaultValue={koboToNairaInput(variant?.cost_price_kobo)} className={input} {...p} />}</Field>}
       <Field label="Volume (ml)" error={errorOf("volume_ml")}>{(p) => <input name="volume_ml" inputMode="numeric" defaultValue={variant?.volume_ml ?? ""} className={input} {...p} />}</Field>
       <Field label="Barcode" error={errorOf("barcode")}>{(p) => <input name="barcode" maxLength={64} defaultValue={variant?.barcode ?? ""} className={input} {...p} />}</Field>
-      <Field label="Low-stock alert at" error={errorOf("low_stock_threshold")}>{(p) => <input name="low_stock_threshold" inputMode="numeric" defaultValue={variant?.low_stock_threshold ?? 5} className={input} {...p} />}</Field>
-      {creating && <Field label="Opening stock" error={errorOf("initial_stock")} hint="Recorded in the stock history.">{(p) => <input name="initial_stock" inputMode="numeric" defaultValue="0" className={input} {...p} />}</Field>}
+      {!isCase && <Field label="Low-stock alert at" error={errorOf("low_stock_threshold")}>{(p) => <input name="low_stock_threshold" inputMode="numeric" defaultValue={variant?.low_stock_threshold ?? 5} className={input} {...p} />}</Field>}
+      {creating && !isCase && <Field label="Opening stock" error={errorOf("initial_stock")} hint="Recorded in the stock history.">{(p) => <input name="initial_stock" inputMode="numeric" defaultValue="0" className={input} {...p} />}</Field>}
       <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={variant?.is_active ?? true} className="size-4" /> Active (can be bought)</label>
     </div>
   );
@@ -56,7 +71,8 @@ export function VariantsPanel({ productId, variants, canSeeCost, canAdjustStock,
   return (
     <ul className="divide-y divide-stone-100">
       {variants.map((v) => {
-        const low = v.is_active && v.available <= v.low_stock_threshold;
+        const isCase = v.units_per_pack > 1;
+        const low = v.is_active && !isCase && v.available <= v.low_stock_threshold;
         return (
           <li key={v.id} className="py-3">
             <details open={v.id === historyVariantId}>
@@ -64,13 +80,17 @@ export function VariantsPanel({ productId, variants, canSeeCost, canAdjustStock,
                 <span><span className="font-medium">{v.name}</span> <span className="text-xs text-muted">{v.sku}</span>{!v.is_active && <span className="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-700">Inactive</span>}</span>
                 <span className="flex items-center gap-4 tabular-nums">
                   <span>{v.sale_price_kobo ? <><s className="text-muted">{formatNaira(v.price_kobo)}</s> {formatNaira(v.sale_price_kobo)}</> : formatNaira(v.price_kobo)}</span>
-                  <span className={low ? "font-semibold text-red-700" : "text-muted"}>{v.available} available{low && <span className="sr-only"> (low stock)</span>}</span>
+                  <span className={low ? "font-semibold text-red-700" : "text-muted"}>{v.available} {v.units_per_pack > 1 ? "cases " : ""}available{low && <span className="sr-only"> (low stock)</span>}</span>
                 </span>
               </summary>
               <div className="mt-4 space-y-5 rounded-lg bg-stone-50 p-4">
-                <p className="text-xs text-muted">On hand {v.on_hand} · reserved {v.reserved} (held for unpaid orders)</p>
+                <p className="text-xs text-muted">
+                  {isCase
+                    ? `${v.units_per_pack} × ${variants.find((b) => b.id === v.pack_of_variant_id)?.name ?? "a deleted bottle"}. Stock is held and adjusted on the bottle.`
+                    : `On hand ${v.on_hand} · reserved ${v.reserved} (held for unpaid orders)`}
+                </p>
                 <EditVariant productId={productId} variant={v} canSeeCost={canSeeCost} />
-                {canAdjustStock && (
+                {canAdjustStock && !isCase && (
                   <div className="border-t border-stone-200 pt-4">
                     <h3 className="mb-3 text-sm font-semibold">Adjust stock</h3>
                     <StockForm productId={productId} variant={v} />
@@ -90,13 +110,13 @@ export function VariantsPanel({ productId, variants, canSeeCost, canAdjustStock,
   );
 }
 
-export function AddVariant({ productId, canSeeCost }: { productId: string; canSeeCost: boolean }) {
+export function AddVariant({ productId, variants, canSeeCost }: { productId: string; variants: AdminVariant[]; canSeeCost: boolean }) {
   const [state, action, pending] = useActionState(addVariantAction.bind(null, productId), IDLE);
   return (
     <details className="rounded-lg border border-stone-200 p-4">
       <summary className="cursor-pointer text-sm font-medium">Add a variant</summary>
       <form action={action} key={state.status === "success" ? "ok" : "open"} className="mt-4 flex flex-col gap-3">
-        <VariantFields canSeeCost={canSeeCost} creating errorOf={(k) => fieldError(state, k)} />
+        <VariantFields bottles={variants.filter((v) => v.units_per_pack === 1)} canSeeCost={canSeeCost} creating errorOf={(k) => fieldError(state, k)} />
         <div className="flex flex-col gap-2"><button disabled={pending} className={`${primary} self-start`}>{pending ? "Adding…" : "Add variant"}</button><FormResult state={state} /></div>
       </form>
     </details>

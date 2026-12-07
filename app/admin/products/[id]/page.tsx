@@ -51,7 +51,7 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
         <section id="variants" className={card} aria-labelledby="variants-h">
           <h2 id="variants-h" className={`${heading} mb-2`}>Variants and stock</h2>
           <VariantsPanel productId={p.id} variants={variants} canSeeCost={canCost} canAdjustStock={canStock} historyVariantId={historyVariant?.id ?? null} />
-          <div className="mt-4"><AddVariant productId={p.id} canSeeCost={canCost} /></div>
+          <div className="mt-4"><AddVariant productId={p.id} variants={variants} canSeeCost={canCost} /></div>
           {historyVariant && (
             <div className="mt-6 border-t border-stone-200 pt-4">
               <h3 className="text-sm font-semibold">Stock history: {historyVariant.name}</h3>

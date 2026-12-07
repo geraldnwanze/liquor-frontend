@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { brand } from "@/lib/brand";
 import { apiGet } from "./client";
-import type { Category, DeliveryZone, PaymentGateway, Paginated, Product, ProductListItem, ProductQuery, PublicSettings, ReviewList, PublicPage, HomepageContent } from "./types";
+import type { Category, Facets, DeliveryZone, PaymentGateway, Paginated, Product, ProductListItem, ProductQuery, PublicSettings, ReviewList, PublicPage, HomepageContent } from "./types";
 
 /*
  * Catalogue reads. Lifetimes are deliberately short for anything containing price or stock: the page may be up to
@@ -32,6 +32,14 @@ export async function getProducts(query: ProductQuery): Promise<Paginated<Produc
   const res = await apiGet<Paginated<ProductListItem>>("/products", { ...query });
   if (!res) throw new Error("Product listing returned 404");
   return res;
+}
+
+export async function getFacets(q?: string, category?: string): Promise<Facets | null> {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 600 });
+  cacheTag("products");
+  const res = await apiGet<{ data: Facets }>("/products/facets", { ...(q ? { q } : {}), ...(category ? { category } : {}) });
+  return res?.data ?? null;
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {

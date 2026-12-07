@@ -112,7 +112,15 @@ function variantBody(fd: FormData, creating: boolean): Record<string, unknown> |
     is_active: flag(fd, "is_active"),
   };
   if (fd.has("cost_price")) body.cost_price_kobo = cost;
-  if (creating) body.initial_stock = Number(text(fd, "initial_stock", 7)) || 0;
+  if (creating) {
+    const packOf = text(fd, "pack_of_variant_id", 36);
+    if (packOf) {
+      body.pack_of_variant_id = packOf;
+      body.units_per_pack = Number(text(fd, "units_per_pack", 4)) || 0;
+    } else {
+      body.initial_stock = Number(text(fd, "initial_stock", 7)) || 0;
+    }
+  }
   return body;
 }
 

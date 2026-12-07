@@ -71,6 +71,7 @@ function zoneBody(fd: FormData): Record<string, unknown> | FormState {
     state: text(fd, "state", 80),
     city: orNull(text(fd, "city", 80)),
     fee_kobo: fee,
+    carrier: ["fez", "guo"].includes(text(fd, "carrier", 10)) ? text(fd, "carrier", 10) : null,
     free_threshold_kobo: threshold,
     estimated_days_min: int(fd, "estimated_days_min"),
     estimated_days_max: int(fd, "estimated_days_max"),

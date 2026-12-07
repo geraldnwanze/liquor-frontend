@@ -50,12 +50,12 @@ export function FulfilmentForm({ reference, next }: { reference: string; next: A
   );
 }
 
-export function ShipmentForm({ reference, shipment }: { reference: string; shipment: AdminOrder["shipment"] }) {
+export function ShipmentForm({ reference, shipment, defaultCarrier }: { reference: string; shipment: AdminOrder["shipment"]; defaultCarrier?: string | null }) {
   const [state, action, pending] = useActionState(saveShipmentAction.bind(null, reference), IDLE);
   const v = (k: keyof NonNullable<AdminOrder["shipment"]>) => (shipment?.[k] as string | null | undefined) ?? "";
   return (
     <form action={action} className="grid gap-3">
-      <Field label="Carrier or rider" error={fe(state, "carrier")}>{(p) => <input name="carrier" defaultValue={v("carrier")} maxLength={80} className={inputClass} {...p} />}</Field>
+      <Field label="Carrier or rider" error={fe(state, "carrier")}>{(p) => <input name="carrier" defaultValue={v("carrier") || (defaultCarrier ?? "")} maxLength={80} className={inputClass} {...p} />}</Field>
       <Field label="Tracking reference" error={fe(state, "tracking_reference")}>{(p) => <input name="tracking_reference" defaultValue={v("tracking_reference")} maxLength={80} className={inputClass} {...p} />}</Field>
       <Field label="Carrier phone (staff only)" error={fe(state, "carrier_phone")}>{(p) => <input name="carrier_phone" defaultValue={v("carrier_phone")} inputMode="tel" maxLength={20} className={inputClass} {...p} />}</Field>
       <Field label="Estimated delivery" error={fe(state, "estimated_delivery_at")}>{(p) => <input type="date" name="estimated_delivery_at" defaultValue={v("estimated_delivery_at").slice(0, 10)} className={inputClass} {...p} />}</Field>
